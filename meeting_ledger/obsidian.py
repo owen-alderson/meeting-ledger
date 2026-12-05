@@ -105,6 +105,15 @@ def export(store: Store, meeting_id: int, vault: Path, folder: str = "Meetings")
     m = store.meeting(meeting_id)
     target = vault / folder
     target.mkdir(parents=True, exist_ok=True)
-    path = target / f"{m['held_on']} {safe_filename(m['title'])}.md"
+    stem = f"{m['held_on']} {safe_filename(m['title'])}"
+    path, n = target / f"{stem}.md", 2
+    # Refresh this meeting's own note, but never replace another meeting's note or one you wrote.
+    while path.exists() and _ledger_id(path) != m["id"]:
+        path, n = target / f"{stem} ({n}).md", n + 1
     path.write_text(render(store, meeting_id, note_index(vault)), encoding="utf-8")
     return path
+
+
+def _ledger_id(path: Path) -> int | None:
+    found = re.search(r"^meeting-ledger-id: (\d+)$", path.read_text(encoding="utf-8", errors="replace"), re.MULTILINE)
+    return int(found[1]) if found else None
