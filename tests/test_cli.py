@@ -44,19 +44,19 @@ def test_version(capsys):
 
 def test_add_needs_an_api_key(env, capsys):
     tmp, _ = env
-    (tmp / "n.txt").write_text("Ana: hi")
+    (tmp / "n.txt").write_text("Ana: hi", encoding="utf-8")
     assert cli.main(["add", "n.txt"]) == 1
     assert "ANTHROPIC_API_KEY is not set" in capsys.readouterr().err
 
 
 def test_add_text_file(fake_pipeline, env, capsys):
     tmp, db = env
-    (tmp / "2026-03-02 planning.txt").write_text("Ana: I'll send the deck tomorrow.")
+    (tmp / "2026-03-02 planning.txt").write_text("Ana: I'll send the deck tomorrow.", encoding="utf-8")
     assert cli.main(["add", "2026-03-02 planning.txt", "-o", "out.md"]) == 0
     out = capsys.readouterr().out
     assert "# Planning" in out and "- [ ] Send the deck — Ana (L1)" in out
     assert fake_pipeline.calls[0]["held_on"] == "2026-03-02"
-    assert "## Transcript" in (tmp / "out.md").read_text()
+    assert "## Transcript" in (tmp / "out.md").read_text(encoding="utf-8")
     assert Store(db).meetings()[0]["source"].endswith("2026-03-02 planning.txt")
 
 
@@ -65,7 +65,7 @@ def test_add_exports_to_obsidian_when_configured(fake_pipeline, env, monkeypatch
     vault = tmp / "vault"
     vault.mkdir()
     monkeypatch.setenv("OBSIDIAN_VAULT", str(vault))
-    (tmp / "n.txt").write_text("Ana: I'll send the deck tomorrow.")
+    (tmp / "n.txt").write_text("Ana: I'll send the deck tomorrow.", encoding="utf-8")
     assert cli.main(["add", "n.txt", "--date", "2026-03-04"]) == 0
     assert (vault / "Meetings" / "2026-03-04 Planning.md").exists()
 
@@ -81,16 +81,16 @@ def test_add_from_stdin(fake_pipeline, env, monkeypatch):
 def test_add_missing_file_and_bad_date(fake_pipeline, env, capsys):
     tmp, _ = env
     assert cli.main(["add", "nope.txt"]) == 1
-    (tmp / "n.txt").write_text("hi")
+    (tmp / "n.txt").write_text("hi", encoding="utf-8")
     assert cli.main(["add", "n.txt", "--date", "March 4"]) == 1
     assert "Error:" in capsys.readouterr().err
 
 
 def test_meeting_date_rules(tmp_path):
     named = tmp_path / "standup 2026-05-06.vtt"
-    named.write_text("x")
+    named.write_text("x", encoding="utf-8")
     plain = tmp_path / "standup.vtt"
-    plain.write_text("x")
+    plain.write_text("x", encoding="utf-8")
     assert cli.meeting_date("2026-01-01", named) == "2026-01-01"
     assert cli.meeting_date("", named) == "2026-05-06"
     assert cli.meeting_date("", plain) == date.today().isoformat()  # file's own date: written just now
@@ -167,7 +167,7 @@ def test_export(env, capsys):
 
 def test_env_file_is_loaded(env, monkeypatch):
     tmp, _ = env
-    (tmp / ".env").write_text("STALE_AFTER=5\n")
+    (tmp / ".env").write_text("STALE_AFTER=5\n", encoding="utf-8")
     monkeypatch.delenv("STALE_AFTER", raising=False)
     seen = {}
     monkeypatch.setitem(cli.COMMANDS, "items", lambda args, settings: seen.setdefault("stale_after", settings.stale_after) and 0)

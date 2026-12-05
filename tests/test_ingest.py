@@ -53,14 +53,14 @@ def test_long_paragraph_is_split_at_sentences():
 
 
 def test_vtt_voice_tags_and_times():
-    segs = parse_subtitles((FIXTURES / "zoom.vtt").read_text())
+    segs = parse_subtitles((FIXTURES / "zoom.vtt").read_text(encoding="utf-8"))
     assert segs[0].speaker == "Ana Silva"
     assert segs[0].start == 1.5
     assert "<" not in segs[0].text
 
 
 def test_vtt_merges_consecutive_cues_from_same_speaker():
-    segs = parse_subtitles((FIXTURES / "zoom.vtt").read_text())
+    segs = parse_subtitles((FIXTURES / "zoom.vtt").read_text(encoding="utf-8"))
     ana = [s for s in segs if s.speaker == "Ana Silva"]
     assert ana[0].text == "Morning everyone. Let's get going."
     assert ana[0].end == 6.0
@@ -72,7 +72,7 @@ def test_vtt_name_prefix_speakers():
 
 
 def test_srt_unlabelled_cues_merge_into_one_line_with_its_time_span():
-    segs = parse((FIXTURES / "call.srt").read_text(), "call.srt")
+    segs = parse((FIXTURES / "call.srt").read_text(encoding="utf-8"), "call.srt")
     assert [s.text for s in segs] == ["Welcome to the call. Thanks for having me."]
     assert (segs[0].start, segs[0].end) == (1.0, 6.0)
 
