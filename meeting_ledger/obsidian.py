@@ -115,5 +115,8 @@ def export(store: Store, meeting_id: int, vault: Path, folder: str = "Meetings")
 
 
 def _ledger_id(path: Path) -> int | None:
-    found = re.search(r"^meeting-ledger-id: (\d+)$", path.read_text(encoding="utf-8", errors="replace"), re.MULTILINE)
+    """The meeting-ledger-id in a note's frontmatter, if it has one."""
+    text = path.read_text(encoding="utf-8", errors="replace")
+    front = text.split("\n---", 1)[0] if text.startswith("---\n") else ""
+    found = re.search(r"^meeting-ledger-id: (\d+)$", front, re.MULTILINE)
     return int(found[1]) if found else None
