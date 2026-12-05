@@ -73,6 +73,8 @@ def test_export_never_overwrites_another_meeting_or_your_own_note(demo, tmp_path
     mine.write_text("my own notes", encoding="utf-8")
     assert export(demo.store, 1, tmp_path).name == "2026-09-22 Wholesale launch sync (2).md"
     assert mine.read_text(encoding="utf-8") == "my own notes"
+    mine.write_text("notes that mention\nmeeting-ledger-id: 1\nin the body", encoding="utf-8")
+    assert export(demo.store, 1, tmp_path).name == "2026-09-22 Wholesale launch sync (2).md"  # only frontmatter counts
 
 
 def test_safe_filename():
