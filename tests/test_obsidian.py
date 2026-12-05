@@ -68,11 +68,11 @@ def test_export_never_overwrites_another_meeting_or_your_own_note(demo, tmp_path
     twin = demo.store.add_meeting(m["title"], m["held_on"], [])  # same title, same day
     first, second = export(demo.store, 3, tmp_path), export(demo.store, twin, tmp_path)
     assert second == first.with_name(f"{first.stem} (2).md")
-    assert "meeting-ledger-id: 3" in first.read_text()
+    assert "meeting-ledger-id: 3" in first.read_text(encoding="utf-8")
     mine = tmp_path / "Meetings" / "2026-09-22 Wholesale launch sync.md"
-    mine.write_text("my own notes")
+    mine.write_text("my own notes", encoding="utf-8")
     assert export(demo.store, 1, tmp_path).name == "2026-09-22 Wholesale launch sync (2).md"
-    assert mine.read_text() == "my own notes"
+    assert mine.read_text(encoding="utf-8") == "my own notes"
 
 
 def test_safe_filename():
