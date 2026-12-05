@@ -66,6 +66,17 @@ def test_vtt_merges_consecutive_cues_from_same_speaker():
     assert ana[0].end == 6.0
 
 
+def test_vtt_cue_with_two_voices_keeps_each_speaker():
+    text = "WEBVTT\n\n00:01.000 --> 00:04.000\n<v Ann>We ship Friday.</v>\n<v Bob>No, Monday.</v>\n"
+    assert [(s.speaker, s.text, s.start) for s in parse(text)] == [("Ann", "We ship Friday.", 1.0),
+                                                                   ("Bob", "No, Monday.", 1.0)]
+
+
+def test_vtt_text_before_a_voice_tag_is_kept():
+    text = "WEBVTT\n\n00:01.000 --> 00:02.000\nSo, <v Ann>agreed.\n"
+    assert [(s.speaker, s.text) for s in parse(text)] == [("", "So,"), ("Ann", "agreed.")]
+
+
 def test_vtt_name_prefix_speakers():
     text = "WEBVTT\n\n1\n00:00:01.000 --> 00:00:02.000\nBen: hi\n\n2\n00:00:03.000 --> 00:00:04.000\nAna: hello\n"
     assert [(s.speaker, s.text) for s in parse(text)] == [("Ben", "hi"), ("Ana", "hello")]
