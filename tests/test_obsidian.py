@@ -15,7 +15,7 @@ def demo():
 
 def test_render_matches_golden_file(demo):
     """The full note for the demo's second meeting. Regenerate deliberately if the format changes."""
-    assert render(demo.store, 2) == GOLDEN.read_text()
+    assert render(demo.store, 2) == GOLDEN.read_text(encoding="utf-8")
 
 
 def test_render_lists_earlier_items_this_meeting_moved(demo):
@@ -38,9 +38,9 @@ def test_render_unknown_meeting(demo):
 def test_person_links(tmp_path):
     (tmp_path / "People").mkdir()
     for name in ("Maya Lindqvist", "Theo Adeyemi", "Theo Brandt"):
-        (tmp_path / "People" / f"{name}.md").write_text("")
+        (tmp_path / "People" / f"{name}.md").write_text("", encoding="utf-8")
     (tmp_path / ".trash").mkdir()
-    (tmp_path / ".trash" / "Priya Raman.md").write_text("")
+    (tmp_path / ".trash" / "Priya Raman.md").write_text("", encoding="utf-8")
     notes = note_index(tmp_path)
     assert person_link("Maya Lindqvist", notes) == "[[Maya Lindqvist]]"
     assert person_link("maya", notes) == "[[Maya Lindqvist|maya]]"
@@ -50,10 +50,10 @@ def test_person_links(tmp_path):
 
 
 def test_export_writes_a_linked_note(demo, tmp_path):
-    (tmp_path / "Maya Lindqvist.md").write_text("")
+    (tmp_path / "Maya Lindqvist.md").write_text("", encoding="utf-8")
     path = export(demo.store, 1, tmp_path)
     assert path == tmp_path / "Meetings" / "2026-09-22 Wholesale launch sync.md"
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     assert '  - "[[Maya Lindqvist]]"' in text and "Pay Priya's label design invoice — [[Maya Lindqvist|Maya]]" in text
 
 
