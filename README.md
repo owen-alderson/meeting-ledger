@@ -12,7 +12,7 @@ flags it as **stale**.
 [![PyPI](https://img.shields.io/pypi/v/meeting-ledger)](https://pypi.org/project/meeting-ledger/)
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
 
-![meeting-ledger demo: meetings with cited lines, open items with a stale promise, the review queue](docs/demo.gif)
+![meeting-ledger demo: meetings with cited lines, open items with a stale promise, the review queue](https://raw.githubusercontent.com/owen-alderson/meeting-ledger/main/docs/demo.gif)
 
 <sub>Fictional demo data: try it yourself with `meeting-ledger demo`, no API key needed.</sub>
 
@@ -104,7 +104,7 @@ Jev is a [System One model](https://typesafe.ai/blog/introducing-system-one-mode
 ask typed questions (`Noul`: how likely is this statement to be true; `Choice`: which of these
 labels), and each answer comes with a calibrated probability, typically in well under a second.
 That's the right tool for *checking* Claude: fast, cheap, and honest about when it isn't sure.
-meeting-ledger's questions are in [`decisions.py`](meeting_ledger/decisions.py).
+meeting-ledger's questions are in [`decisions.py`](https://github.com/owen-alderson/meeting-ledger/blob/main/meeting_ledger/decisions.py).
 
 Pick a backend with environment variables (in `~/.meeting-ledger/.env`):
 
@@ -174,7 +174,7 @@ flowchart LR
   Ledger --> TUI[terminal UI] & MCP[MCP server] & Obsidian[Obsidian notes] & Ask[ask.py<br/>cited answers]
 ```
 
-[`ledger.py`](meeting_ledger/ledger.py) holds every rule (grounding, flags, when an update is
+[`ledger.py`](https://github.com/owen-alderson/meeting-ledger/blob/main/meeting_ledger/ledger.py) holds every rule (grounding, flags, when an update is
 applied, staleness). Claude and the decision model are injected, so all of it is tested without a
 network.
 

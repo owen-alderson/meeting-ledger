@@ -35,6 +35,8 @@ mledger = "meeting_ledger.__main__:main"
 
 [project.urls]
 Homepage = "https://github.com/owen-alderson/meeting-ledger"
+Source = "https://github.com/owen-alderson/meeting-ledger"
+Issues = "https://github.com/owen-alderson/meeting-ledger/issues"
 
 [tool.hatch.build.targets.sdist]
 exclude = ["docs/*.gif", "docs/*.png"]
