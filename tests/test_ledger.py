@@ -65,6 +65,13 @@ def test_grounded_quote():
     assert not grounded("", segs[:1])
 
 
+def test_grounded_quote_matches_whole_words_only():
+    segs = parse("Ben: I'll send 15 decks by Friday")
+    assert grounded("send 15 decks", segs)
+    assert not grounded("5 decks by Friday", segs)
+    assert not grounded("ll send 15", segs)
+
+
 def test_quote_not_in_cited_lines_is_flagged_for_review(make_ledger):
     ledger = make_ledger(extraction([item(evidence=[2], quote="I'll send the deck to Ben")]))
     r = add_first(ledger)
