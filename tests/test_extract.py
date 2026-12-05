@@ -49,7 +49,7 @@ def test_request_shape():
                       [{"id": 7, "kind": "action", "owner": "Ben", "due": "", "meeting_title": "Kickoff",
                         "held_on": "2026-01-01", "text": "Send the deck"}])
     body = seen["body"]
-    assert seen["url"].endswith("/v1/messages?beta=true")
+    assert httpx2.URL(seen["url"]).path == "/v1/messages"  # newer SDKs dropped the ?beta=true query
     assert body["model"] == "claude-opus-5-5" and body["max_tokens"] == 16000
     assert body["output_config"]["format"] == {"type": "json_schema", "schema": SCHEMA}
     assert body["fallbacks"] == "default"
