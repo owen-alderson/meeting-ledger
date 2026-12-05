@@ -63,6 +63,20 @@ def test_export_folder_and_overwrite(demo, tmp_path):
     assert first == second and first.parent.name == "Calls"
 
 
+def test_export_never_overwrites_another_meeting_or_your_own_note(demo, tmp_path):
+    m = demo.store.meeting(3)
+    twin = demo.store.add_meeting(m["title"], m["held_on"], [])  # same title, same day
+    first, second = export(demo.store, 3, tmp_path), export(demo.store, twin, tmp_path)
+    assert second == first.with_name(f"{first.stem} (2).md")
+    assert "meeting-ledger-id: 3" in first.read_text(encoding="utf-8")
+    mine = tmp_path / "Meetings" / "2026-09-22 Wholesale launch sync.md"
+    mine.write_text("my own notes", encoding="utf-8")
+    assert export(demo.store, 1, tmp_path).name == "2026-09-22 Wholesale launch sync (2).md"
+    assert mine.read_text(encoding="utf-8") == "my own notes"
+    mine.write_text("notes that mention\nmeeting-ledger-id: 1\nin the body", encoding="utf-8")
+    assert export(demo.store, 1, tmp_path).name == "2026-09-22 Wholesale launch sync (2).md"  # only frontmatter counts
+
+
 def test_safe_filename():
     assert safe_filename('Q3: "Plan" / #1 [draft]?') == "Q3 Plan  1 draft"
     assert safe_filename("///") == "Meeting"
