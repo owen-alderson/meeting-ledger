@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "meeting-ledger"
-version = "2.0.0"
+version = "2.0.1"
 description = "Your meetings, on the record: who decided what, who promised what, and whether it happened. Claude extracts, Jev or Kev checks, you review."
 readme = "README.md"
 requires-python = ">=3.10"
