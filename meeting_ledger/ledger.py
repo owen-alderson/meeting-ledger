@@ -56,8 +56,8 @@ def new_status(kind: str, update: str) -> str:
 
 
 def grounded(quote: str, lines: list[Segment]) -> bool:
-    q = normalise(quote)
-    return bool(q) and q in normalise(" ".join(s.text for s in lines))
+    q = normalise(quote)  # whole words only: "5 decks" must not match inside "15 decks"
+    return bool(q) and f" {q} " in f" {normalise(' '.join(s.text for s in lines))} "
 
 
 def _names(people: list[str]) -> set[str]:
