@@ -29,7 +29,7 @@ class Segment:
 
 _CUE_TIME = re.compile(r"(?:(\d+):)?(\d{1,2}):(\d{2})[.,](\d{1,3})")
 _ARROW = re.compile(r"^\s*(\S+)\s*-->\s*(\S+)")
-_VOICE = re.compile(r"^<v(?:\.[^ >]*)?\s+([^>]+)>(.*?)(?:</v>)?$", re.S)
+_VOICE = re.compile(r"<v(?:\.[^ >]*)?\s+([^>]+)>")
 _TAGS = re.compile(r"</?[^>]+>")
 _STAMP = re.compile(r"^\[?\(?((?:\d{1,2}:)?\d{1,2}:\d{2})\)?\]?\s*")
 _SPEAKER = re.compile(r"^([A-Z][\w.'’-]*(?: [A-Z][\w.'’-]*){0,3})\s*(?:\(((?:\d{1,2}:)?\d{1,2}:\d{2})\))?:\s+(.+)$")
@@ -117,26 +117,33 @@ def _cues(text: str) -> list[tuple[float | None, float | None, list[str]]]:
     return cues
 
 
+def _voices(said: str) -> list[tuple[str, str]]:
+    """(speaker, text) for each <v Name> span: one cue can hold several speakers."""
+    tags = list(_VOICE.finditer(said))
+    if not tags:
+        return [("", said)]
+    out = [("", said[:tags[0].start()])]
+    for tag, after in zip(tags, tags[1:] + [None]):
+        out.append((tag.group(1).strip(), said[tag.end():after.start() if after else len(said)]))
+    return out
+
+
 def parse_subtitles(text: str) -> list[Segment]:
     """WebVTT or SRT. Speakers come from <v Name> voice tags or a "Name: " prefix."""
     raw: list[list] = []
     for start, end, lines in _cues(text):
-        said = " ".join(lines).strip()
-        speaker = ""
-        m = _VOICE.match(said)
-        if m:
-            speaker, said = m.group(1).strip(), m.group(2)
-        said = _TAGS.sub("", said).strip()
-        if not speaker:
-            speaker, said, _ = _speaker_line(said)
-        if not said:
-            continue
-        last = raw[-1] if raw else None
-        if last and last[0] == speaker and len(last[1]) + len(said) < MERGE_UP_TO:
-            last[1] = f"{last[1]} {said}"
-            last[3] = end
-        else:
-            raw.append([speaker, said, start, end])
+        for speaker, said in _voices(" ".join(lines).strip()):
+            said = _TAGS.sub("", said).strip()
+            if not speaker:
+                speaker, said, _ = _speaker_line(said)
+            if not said:
+                continue
+            last = raw[-1] if raw else None
+            if last and last[0] == speaker and len(last[1]) + len(said) < MERGE_UP_TO:
+                last[1] = f"{last[1]} {said}"
+                last[3] = end
+            else:
+                raw.append([speaker, said, start, end])
     return _number([tuple(r) for r in raw])
 
 
